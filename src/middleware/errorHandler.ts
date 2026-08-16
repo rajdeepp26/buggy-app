@@ -12,8 +12,10 @@ export function errorHandler(err: any, req: Request, res: Response, _next: NextF
     timestamp: new Date().toISOString()
   } as any;
 
-  // Log as structured JSON (winston will combine with its own timestamp/format)
-  logger.error(payload.message, payload);
+  // Log as structured JSON without duplicating the message field.
+  // Using logger.log with a single object avoids passing the message twice
+  // (first arg becomes message and meta may also contain message).
+  logger.log({ level: 'error', ...payload });
 
   const status = err?.status || 500;
   res.status(status).json({ error: payload.message, requestId });

@@ -6,8 +6,10 @@ export function validationErrorLogger(req: Request, res: Response, next: NextFun
 
   res.json = (body: any) => {
     try {
-      if (res.statusCode === 400) {
-        const message = body && body.errors ? body.errors.map((e: any) => e.msg).join('; ') : 'validation failed';
+      // Only log when the response body is a validation error from express-validator
+      // which uses the shape: { errors: [...] }
+      if (res.statusCode === 400 && body && Array.isArray(body.errors)) {
+        const message = body.errors.map((e: any) => e.msg).join('; ');
         logger.error(message, {
           route: req.originalUrl,
           requestId: (req as any).requestId || null,
