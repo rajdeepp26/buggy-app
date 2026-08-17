@@ -17,6 +17,6 @@ export function getUserProfile(id: string) {
   return {
     id: user.id,
     name: user.name,
-    city: user.address!.city // if address is undefined this throws TypeError
+    city: user.address?.city // if address is undefined this throws TypeError
   };
 }
